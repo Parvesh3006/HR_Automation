@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omni-HR Automation</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/">
+        <img src="/assets/logo.svg" alt="" width="30" height="30">
+        <span class="brand-name">Omni-HR <em>Automation</em></span>
+      </a>
+
+      <nav class="nav">
+        <a class="nav-link" data-nav="overview" href="#/"><span class="dot"></span>Overview</a>
+        <a class="nav-link" data-nav="vendors" href="#/vendors"><span class="dot"></span>Vendors</a>
+        <a class="nav-link" data-nav="report" href="#/report"><span class="dot"></span>Consolidated report</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="me" id="me">
+          <div class="avatar" id="me-avatar">·</div>
+          <div class="me-text">
+            <div class="me-name" id="me-name">Signing in…</div>
+            <div class="me-mail" id="me-mail"></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost-light btn-block" id="logout" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="eyebrow" id="eyebrow">&nbsp;</div>
+          <h1 class="page-title" id="page-title">&nbsp;</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="period" role="group" aria-label="Reconciliation month">
+            <span class="period-label">Month</span>
+            <select id="period-month" aria-label="Month"></select>
+            <select id="period-year" aria-label="Year"></select>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-head-actions" id="page-actions"></div>
+
+      <main class="page" id="main" tabindex="-1">
+        <div class="loading">Loading…</div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <form method="dialog" class="modal-inner" id="modal-form" novalidate>
+      <div class="modal-head">
+        <h2 id="modal-title">Add vendor</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <p class="form-error" id="modal-error" hidden></p>
+        <div class="modal-buttons">
+          <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit" id="modal-submit">Save vendor</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/assets/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omni-HR Automation · Sign in</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="login-body">
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="login-brand">
+        <img src="/assets/logo.svg" alt="" width="34" height="34">
+        <span>OmniActive</span>
+      </div>
+
+      <h1 id="login-title" class="login-title">Omni-HR Automation</h1>
+      <p class="login-sub">Innovation project timelines, tasks and approvals for the OmniActive portfolio.</p>
+
+      <a class="btn btn-primary btn-block btn-xl" id="signin" href="/auth/microsoft">Sign in with Microsoft</a>
+
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <p class="login-dev" id="login-dev" hidden>
+        <a href="/auth/dev">Local test sign-in</a>
+      </p>
+
+      <hr class="login-rule">
+
+      <p class="login-note">Access uses your OmniActive account. There is no separate Omni-HR password.</p>
+      <p class="login-note">Trouble signing in? Raise a ticket with IT Service Desk — queue ITSM-ACCESS.</p>
+    </section>
+  </main>
+
+  <script>
+    (async function () {
+      const params = new URLSearchParams(location.search);
+      const messages = {
+        cancelled: 'Sign-in was cancelled. Please try again.',
+        domain: 'This Microsoft account is not allowed to use Omni-HR Automation.',
+        invalid: 'We could not complete sign-in. Please try again.',
+        notconfigured: 'Microsoft sign-in is not set up on this server yet. Add the Microsoft Entra details to the .env file, then restart the app.',
+      };
+      const err = params.get('error');
+      if (err) {
+        const box = document.getElementById('login-error');
+        box.textContent = messages[err] || messages.invalid;
+        box.hidden = false;
+      }
+      try {
+        const cfg = await fetch('/api/config').then((r) => r.json());
+        if (cfg.devBypass) document.getElementById('login-dev').hidden = false;
+      } catch (_) { /* config is optional */ }
+    })();
+  </script>
+</body>
+</html>

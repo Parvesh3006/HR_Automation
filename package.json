@@ -1,0 +1,30 @@
+{
+  "name": "omni-hr-automation",
+  "version": "1.0.0",
+  "description": "Omni-HR Automation: vendor payroll reconciliation (PF, ESIC, bank) with Microsoft Entra sign-in",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "samples": "node scripts/make-samples.mjs",
+    "test": "node --test tests/core.test.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@azure/msal-node": "^7.2.4",
+    "@napi-rs/canvas": "^1.2.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}
