@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-14T10:28:48.260Z",
         "reason": "Cream background is an explicit requirement from the user: green and cream theme matching the Portfolio page."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/login.html"
+        ],
+        "createdAt": "2026-12-15T10:49:23.136Z",
+        "reason": "Cream is the app's existing deliberate palette (--cream-bg in public/assets/app.css), not a reflexive default"
       }
     ]
   }
