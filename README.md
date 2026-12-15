@@ -63,9 +63,11 @@ For each billing employee (one row per employee in the vendor's billing Excel):
 
 | Check | Matched by | Difference |
 |---|---|---|
-| **PF** | UAN | *PF (Vendor)* minus the employee share (EE) in the PF statement |
-| **ESIC** | ESIC / IP number | *ESIC (Vendor)* minus the IP contribution in the ESIC statement |
-| **Bank** | Employee name (bank statements have no UAN) | Bank total wages minus *Net Pay* |
+| **PF** | UAN, or the employee name when the billing file has no UAN | *PF (Vendor)* (employee PF column in the billing) minus *PF (Income Tax)* (employee share in the PF statement) |
+| **ESIC** | ESIC / IP number, or the employee name when the billing file has no IP number | *ESIC (Vendor)* (employee ESIC column in the billing) minus *ESIC (IP Contribution)* (IP contribution in the ESIC statement) |
+| **Bank** | Employee name (bank statements have no UAN) | *Net salary* (Net Salary column in the billing) minus *Total Wages* (amount in the bank statement) |
+
+**Name matching for PF and ESIC.** When a billing row has no UAN (or no IP number), the employee's name is used to find the statement entry. Only a single exact or very close name match is accepted. If two statement entries share the name, the row shows *Name ambiguous* and no value is guessed. Rows matched this way are counted in the run warnings so you can check them.
 
 **Name matching for the bank statement.** Names are normalised (case, extra spaces, titles such as Mr/Smt removed, punctuation removed) and compared in several ways (letter-level, word order, initials). Then:
 
@@ -80,10 +82,10 @@ A run finishes as **Complete** only when every review item has a decision. Decis
 
 Vendors change their layouts, so the app looks for column names rather than fixed positions:
 
-- **Billing** (required): needs an employee name column. Also reads Employee ID, UAN, ESIC number, PF amount, ESIC amount and Net Pay. The header can be on any row near the top.
+- **Billing** (required): needs an employee name column. Also reads Employee ID (including *E.Code*), UAN, ESIC number, the employee PF and ESIC amounts, and Net Salary (also *Net Pay*, *Net Payment*). Employer columns (*Employer PF 13%*, *Empolyer ESIC 3.25%*) are ignored. The header can be on any row near the top, and it can be split over two rows (a group title above the column names).
 - **PF statement**: UAN and the employee share (EE). For a PDF with no header row, it reads the standard EPFO ECR layout: UAN, name, then the amounts, with the EPF contribution as the fifth amount after the name.
 - **ESIC statement**: IP number and IP contribution. For a PDF with no header row, it reads the standard ESIC monthly statement layout: IP number, name, days, total wages, IP contribution.
-- **Bank statement**: employee name and amount. It prefers a column called *Total Wages*, then *Net Pay*, *Amount*, *Payable*.
+- **Bank statement**: employee name and amount. It prefers a column called *Total Wages*, then a plain *Total*, *Net Pay*, *Amount*, *Payable*. A spreadsheet with no name and amount header is rejected with the headers it saw, rather than guessed.
 
 **Accepted formats (every slot):** PDF (with text or scanned), Excel (XLSX, XLSM, XLS, ODS), CSV, TSV, and images (PNG, JPG, TIFF, BMP, WEBP).
 
@@ -97,9 +99,9 @@ If a file cannot be read, the upload is rejected with a message such as *"Billin
 
 Matches the approved report layout:
 
-Employee Id · Employee Name · UAN · ESIC · PF (Vendor) · PF (Income Tax) · Difference · ESIC (Vendor) · ESIC (IP Contribution) · Difference · Net Pay · Bank Statement (Total Wages) · Difference
+Employee Id · Employee Name · UAN · ESIC · PF (Vendor) · PF (Income Tax) · Difference · ESIC (Vendor) · ESIC (IP Contribution) · Difference · Net Salary · Total Wages · Difference
 
-*PF (Income Tax)* holds the employee share from the PF statement. The header is kept as you wrote it; rename it in `lib/exporter.js` and `public/assets/app.js` if you prefer another label.
+*PF (Income Tax)* holds the employee share from the PF statement. Every difference is the billing (vendor) figure minus the statement figure, so a positive value means the billing file is higher. Rename labels in `lib/exporter.js` and `public/assets/app.js` if you prefer other wording.
 
 Excel exports: **Export Excel** on a run gives three sheets (Reconciliation, Review decisions, Summary). **Consolidated report** exports every vendor's latest run for the month, with a Vendor column.
 

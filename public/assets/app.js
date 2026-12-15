@@ -538,8 +538,8 @@ function runStatusLine(run) {
 // ---------- Results ----------
 
 const ATTENTION = {
-  pf: ['diff', 'not_found', 'no_uan', 'no_value'],
-  esic: ['diff', 'not_found', 'no_number', 'no_value'],
+  pf: ['diff', 'not_found', 'no_uan', 'no_value', 'name_ambiguous', 'no_billing_column'],
+  esic: ['diff', 'not_found', 'no_number', 'no_value', 'name_ambiguous', 'no_billing_column'],
   bank: ['diff', 'pending', 'not_in_bank', 'no_net'],
 };
 
@@ -566,6 +566,8 @@ const STATE_TEXT = {
   pending: 'Pending choice',
   not_in_bank: 'Not in bank',
   no_net: 'No net pay',
+  name_ambiguous: 'Name ambiguous',
+  no_billing_column: 'Not in billing file',
 };
 
 function diffCell(value, status) {
@@ -633,13 +635,13 @@ function reconTable(rows) {
           <th colspan="4" class="th-group" style="text-align:center">Employee</th>
           <th colspan="3" class="th-group" style="text-align:center">PF</th>
           <th colspan="3" class="th-group" style="text-align:center">ESIC</th>
-          <th colspan="3" class="th-group" style="text-align:center">Net pay and bank</th>
+          <th colspan="3" class="th-group" style="text-align:center">Net salary and total wages</th>
         </tr>
         <tr>
           ${th('Employee Id', 'sticky-1')}${th('Employee Name', 'sticky-2')}${th('UAN')}${th('ESIC')}
           ${th('PF (Vendor)', 'num')}${th('PF (Income Tax)', 'num')}${th('Difference', 'th-diff num')}
           ${th('ESIC (Vendor)', 'num')}${th('ESIC (IP Contribution)', 'num')}${th('Difference', 'th-diff num')}
-          ${th('Net Pay', 'num')}${th('Bank Statement (Total Wages)', 'num')}${th('Difference', 'th-diff num')}
+          ${th('Net Salary', 'num')}${th('Total Wages', 'num')}${th('Difference', 'th-diff num')}
         </tr>
       </thead>
       <tbody>${rows.map(reconRow).join('') || `<tr><td colspan="13"><div class="empty" style="padding:30px">No employees match this filter.</div></td></tr>`}</tbody>
@@ -929,7 +931,7 @@ function consolidatedTable(rows, sum) {
         ${th('Vendor', 'sticky-1 auto')}${th('Employee Id')}${th('Employee Name')}${th('UAN')}${th('ESIC')}
         ${th('PF (Vendor)', 'num')}${th('PF (Income Tax)', 'num')}${th('Difference', 'th-diff num')}
         ${th('ESIC (Vendor)', 'num')}${th('ESIC (IP Contribution)', 'num')}${th('Difference', 'th-diff num')}
-        ${th('Net Pay', 'num')}${th('Bank Statement (Total Wages)', 'num')}${th('Difference', 'th-diff num')}
+        ${th('Net Salary', 'num')}${th('Total Wages', 'num')}${th('Difference', 'th-diff num')}
       </tr></thead>
       <tbody>${body || `<tr><td colspan="14"><div class="empty" style="padding:30px">No employees match your search.</div></td></tr>`}</tbody>
       <tfoot><tr>

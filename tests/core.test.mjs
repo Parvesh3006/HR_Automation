@@ -94,7 +94,7 @@ test('bank: confident spelling fix is applied, others need a decision', () => {
   const byId = Object.fromEntries(res.rows.map((r) => [r.empId, r]));
   assert.equal(byId.E3.bankWages, 18000, 'MOHAMMED matched to MOHAMMAD automatically');
   assert.equal(byId.E3.bankStatus, 'ok');
-  assert.equal(byId.E2.bankDiff, -50, 'bank 24950 vs net pay 25000');
+  assert.equal(byId.E2.bankDiff, 50, 'net salary 25000 minus total wages 24950');
   assert.equal(byId.E5.bankStatus, 'pending', 'ANITA vs ANITHA needs a choice');
   assert.equal(byId.E4.bankStatus, 'pending', 'repeated name in bank needs a choice');
   const kinds = Object.fromEntries(res.issues.map((i) => [i.id, i.kind]));
@@ -119,7 +119,7 @@ test('repeated names in the billing file are separated by the user choice', () =
   assert.equal(byId.E5.bankWages, 12000);
   assert.equal(byId.E6.bankWages, 13000);
   assert.equal(byId.E7.bankWages, 13900);
-  assert.equal(byId.E7.bankDiff, -100);
+  assert.equal(byId.E7.bankDiff, 100, 'net salary 14000 minus total wages 13900');
   assert.equal(resolved.summary.status, 'complete');
 });
 
@@ -143,4 +143,44 @@ test('a bank entry shared by two employees is reported as a warning', () => {
   data.billing.records.push({ rowNo: 10, empId: 'E9', name: 'PRIYA NAIR', uan: '100000000009', esicNo: '', pfVendor: 0, esicVendor: 0, netPay: 1 });
   const res = reconcile({ ...data, uploaded, resolutions: { R3: 1, R10: 1, R5: 3, R6: 5, R7: 6, R8: 7, R9: 7 } });
   assert.ok(res.warnings.some((w) => w.includes('PRIYA  NAIR') || w.includes('PRIYA NAIR')));
+});
+
+test('bank: a "TOTAL" amount column is read as total wages', async () => {
+  const { parseBank } = await import('../lib/tables.js');
+  const tables = [
+    {
+      name: 'Sheet1',
+      rows: [
+        ['OMNI ACTIVE', '', '', '', '', '', ''],
+        ['S NO.', 'EMP ID', 'EMP NAME', 'ACCOUNT NO', 'BANK NAME', 'IFSC CODE', 'TOTAL'],
+        [1, 120042, 'SADRE ALAM', '43855859039', 'STATE BANK OF INDIA', 'SBIN0008114', 6026],
+        [2, 120058, 'LAXMAN ORAON', '50100792231816', 'HDFC BANK', 'HDFC0009257', 20017],
+      ],
+    },
+  ];
+  const { records, meta } = parseBank(tables);
+  assert.equal(records.length, 2);
+  assert.deepEqual(records.map((r) => [r.name, r.amount]), [['SADRE ALAM', 6026], ['LAXMAN ORAON', 20017]]);
+  assert.equal(meta.columns['Amount used'], 'total');
+});
+
+test('bank: a spreadsheet without a name and amount header is rejected, not guessed', async () => {
+  const { parseBank } = await import('../lib/tables.js');
+  const tables = [{ name: 'Sheet1', rows: [['Branch', 'Code'], ['Pune', 'P01']] }];
+  assert.throws(() => parseBank(tables), /could not find an employee name and a Total Wages/);
+});
+
+test('PF PDF: a 12-digit "Return File Id" line is not read as a member', async () => {
+  const { parsePf } = await import('../lib/tables.js');
+  const tables = [
+    {
+      name: 'PDF',
+      rows: [
+        ['Return File Id', '261122915800'],
+        ['1', '101955387162', 'TRIRATNA DIPAK', '19058', '14402', '14402', '14402', '1728', '1200'],
+      ],
+    },
+  ];
+  const { records } = parsePf(tables, { pdf: true });
+  assert.deepEqual(records, [{ uan: '101955387162', name: 'TRIRATNA DIPAK', ee: 1728 }]);
 });

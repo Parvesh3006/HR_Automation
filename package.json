@@ -7,7 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "samples": "node scripts/make-samples.mjs",
-    "test": "node --test tests/core.test.mjs"
+    "test": "node --test tests/core.test.mjs tests/statements.test.mjs"
   },
   "author": "",
   "license": "ISC",
